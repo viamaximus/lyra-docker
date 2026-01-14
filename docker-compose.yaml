@@ -1,0 +1,39 @@
+services:
+  lyra:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    image: luckfox-lyra-build:22.04
+    container_name: luckfox-lyra
+    hostname: lyra-container
+    privileged: true
+    tty: true
+    stdin_open: true
+
+    # mount the entire folder & allow all usb (maybe not safest but whatever)
+    volumes:
+      - ./:/work
+      - /dev/bus/usb:/dev/bus/usb
+
+    working_dir: /work
+
+    environment:
+      # NPROC is set from .env file (run ./setup-env.sh to generate)
+      # falls back to 4 cores if .env doesn't exist
+      MAKEFLAGS: "-j${NPROC:-4}"
+      NINJAFLAGS: "-j${NPROC:-4}"
+      CMAKE_BUILD_PARALLEL_LEVEL: "${NPROC:-4}"
+
+      # ccache to lives in /work/.ccache (host-backed)
+      CCACHE_DIR: "/work/.ccache"
+      CCACHE_MAXSIZE: "50G"
+      CCACHE_COMPRESS: "true"
+      CCACHE_UMASK: "002"
+
+      XDG_CACHE_HOME: "/work/.cache"
+
+    command: ["/bin/bash"]
+

@@ -1,0 +1,15 @@
+run auto docker scripts
+
+unzip lyra sdk into lyra_sdk
+
+run .repo/repo/repo sync -l to unpack
+
+run lunch menu ./build.sh lunch (0: luckfox lyra, 1: SPI NAND, 0: BUILDROOT)
+
+./build.sh uboot
+
+./build.sh kernel
+
+./build.sh rootfs
+
+./build.sh firmware
